@@ -83,9 +83,9 @@ extracted `Analytixus.Mcp` executable as `command`.)
        "de.analytixus/analytixus-mcp": {
          "type": "stdio",
          "command": "dnx",
-         "args": ["Analytixus.Mcp@0.8.5", "--yes"],
+         "args": ["Analytixus.Mcp@0.8.6", "--yes"],
          "gallery": "https://api.mcp.github.com",
-         "version": "0.8.5",
+         "version": "0.8.6",
          "env": {
            "ANALYTIXUS_SOLUTION_PATH": "/path/to/your/dnaml-solution",
            "ANALYTIXUS_SOLUTION_NAME": "YourSolutionName"
@@ -146,9 +146,10 @@ claude mcp add --env ANALYTIXUS_SOLUTION_PATH=/path/to/your/dnaml-solution \
 |---|---|
 | `solutions_list` | Registered solutions (only the pinned one when `ANALYTIXUS_SOLUTION_*` is set) |
 | `repository_get_tree` | Repository tree of a solution. Use `maxDepth` (e.g. `1`) on large repositories to limit output |
-| `repository_search` | Search nodes by name and/or node type; returns a hierarchical result including parents |
+| `repository_search` | Search nodes by name and/or node type (`Table`, `View`, `Source`, `Folder`, `Schema`, ...); the name accepts wildcards (`Store_*`, `*Supplier*`, `?`, SQL-style `%`); returns a hierarchical result including parents, object nodes carry their `objectType` |
 | `repository_search_content` | Search by DnAML content (`text`) and/or section presence (`hasColumns`, `hasOrigins`, `hasReferences`, `hasDocumentation`, `hasLoad`, `hasConsumers`); each hit reports why it matched |
 | `repository_read_node`, `repository_read_node_recursive` | Read a node (or a node with all descendants) as DnAML or XML |
+| `repository_validate_node` | Check DnAML syntax only (dry run of `repository_write_node`, nothing is written); returns line and column of each problem |
 | `repository_write_node` | Validate and write DnAML to an existing node (renames are detected) |
 | `repository_add_folder`, `repository_add_source`, `repository_add_node_under_folder`, `repository_add_node_under_source` | Create folders, sources and nodes |
 | `repository_delete_node`, `repository_delete_folder_recursive`, `repository_delete_source_recursive` | Delete (irreversible) |
