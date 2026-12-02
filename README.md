@@ -83,9 +83,9 @@ extracted `Analytixus.Mcp` executable as `command`.)
        "de.analytixus/analytixus-mcp": {
          "type": "stdio",
          "command": "dnx",
-         "args": ["Analytixus.Mcp@0.8.6", "--yes"],
+         "args": ["Analytixus.Mcp@0.8.7", "--yes"],
          "gallery": "https://api.mcp.github.com",
-         "version": "0.8.6",
+         "version": "0.8.7",
          "env": {
            "ANALYTIXUS_SOLUTION_PATH": "/path/to/your/dnaml-solution",
            "ANALYTIXUS_SOLUTION_NAME": "YourSolutionName"
