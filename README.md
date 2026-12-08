@@ -83,9 +83,9 @@ extracted `Analytixus.Mcp` executable as `command`.)
        "de.analytixus/analytixus-mcp": {
          "type": "stdio",
          "command": "dnx",
-         "args": ["Analytixus.Mcp@0.8.7", "--yes"],
+         "args": ["Analytixus.Mcp@0.8.8", "--yes"],
          "gallery": "https://api.mcp.github.com",
-         "version": "0.8.7",
+         "version": "0.8.8",
          "env": {
            "ANALYTIXUS_SOLUTION_PATH": "/path/to/your/dnaml-solution",
            "ANALYTIXUS_SOLUTION_NAME": "YourSolutionName"
@@ -138,6 +138,8 @@ claude mcp add --env ANALYTIXUS_SOLUTION_PATH=/path/to/your/dnaml-solution \
 |---|---|
 | `ANALYTIXUS_SOLUTION_PATH` | Path to the DnAML solution's root folder. |
 | `ANALYTIXUS_SOLUTION_NAME` | Name of the solution — pins this server instance to it. |
+| `ANALYTIXUS_TOOL_PROFILE` | `readonly` (read, search, check only) \| `modeling` (plus write and partial changes, no delete, no solution/telemetry changes) \| `full` (default). |
+| `ANALYTIXUS_TOOLS_ALLOW` / `ANALYTIXUS_TOOLS_DENY` | Comma-separated tool names (`*` wildcard) added to / removed from the profile. **Deny wins** over allow and profile. |
 | `ANALYTIXUS_LOG_LEVEL` | `Trace`\|`Debug`\|`Info`\|`Warn`\|`Error`\|`Fatal` (default `Info`). |
 
 ## Tools
@@ -146,12 +148,22 @@ claude mcp add --env ANALYTIXUS_SOLUTION_PATH=/path/to/your/dnaml-solution \
 |---|---|
 | `solutions_list` | Registered solutions (only the pinned one when `ANALYTIXUS_SOLUTION_*` is set) |
 | `repository_get_tree` | Repository tree of a solution. Use `maxDepth` (e.g. `1`) on large repositories to limit output |
-| `repository_search` | Search nodes by name and/or node type (`Table`, `View`, `Source`, `Folder`, `Schema`, ...); the name accepts wildcards (`Store_*`, `*Supplier*`, `?`, SQL-style `%`); returns a hierarchical result including parents, object nodes carry their `objectType` |
-| `repository_search_content` | Search by DnAML content (`text`) and/or section presence (`hasColumns`, `hasOrigins`, `hasReferences`, `hasDocumentation`, `hasLoad`, `hasConsumers`); each hit reports why it matched |
+| `repository_search` | Search nodes by name and/or node type (`Table`, `View`, `Source`, `Folder`, `Schema`, ...); the name accepts wildcards (`Store_*`, `*Supplier*`, `?`, SQL-style `%`); returns a hierarchical result including parents (object nodes carry their `objectType`), or with `resultFormat: "list"` a compact paged list (`limit`, `offset`; no file paths); `matchMode: "token"` matches whole name parts (`Product` finds `..._Product_Hist1`, not `..._Production_...`) |
+| `repository_search_content` | Search by DnAML content (`text`) and/or section presence (`hasColumns`, `hasOrigins`, `hasReferences`, `hasDocumentation`, `hasLoad`, `hasConsumers`); each hit reports why it matched (`MatchContext`); also supports `resultFormat: "list"`, `limit`/`offset` and `matchMode: "token"` |
 | `repository_read_node`, `repository_read_node_recursive` | Read a node (or a node with all descendants) as DnAML or XML |
-| `repository_validate_node` | Check DnAML syntax only (dry run of `repository_write_node`, nothing is written); returns line and column of each problem |
-| `repository_write_node` | Validate and write DnAML to an existing node (renames are detected) |
-| `repository_add_folder`, `repository_add_source`, `repository_add_node_under_folder`, `repository_add_node_under_source` | Create folders, sources and nodes |
+| `repository_validate_node` | Dry run of `repository_write_node`, nothing is written. Each problem is a diagnostic with `line`/`column` (1-based, a tab is one character), `code`, `found`, `expected`, the line text and a `hint` how to fix it. Then references are checked: unknown objects/columns in ORIGINS, JOIN conditions, mappings and REFERENCES give `DNAML-REF-OBJECT` / `DNAML-REF-COLUMN` with similar existing names in `suggestions`; `referenceCheck`: `warn` (default), `error`, `off` |
+| `repository_write_node` | Validate and write DnAML to an existing node (renames are detected); failures carry the same `diagnostics` as `repository_validate_node`; accepts `referenceCheck` |
+| `repository_describe_node` | Short overview of one object: type, sections, columns, primary/business key, references, origin objects, description |
+| `repository_read_node` with `sections` | Read only parts of an object (`documentation`, `load`, `columns`, `origins`, `consumers`, `references`) |
+| `repository_columns` | Add, change, remove or rename **one column** (`upsert` / `remove` / `rename`); rest of the text stays untouched, Ordinals are renumbered |
+| `repository_references` | Add, change or remove **one reference** (`upsert` / `remove`); the REFERENCES block is always kept `[freeze]`; idempotent (`changed: false`) |
+| `repository_suggest_references`, `repository_check_references` | Suggest missing references from key columns (filters for object type, folder/layer and schema per side) and check existing ones |
+| `repository_documentation`, `repository_properties` | Set or remove documentation fields / object properties |
+| `repository_edit_node` | Search-and-replace edits (`edits: [{oldText,newText}]`, each oldText exactly once); all-or-nothing, validated like `repository_write_node` |
+| `repository_find_usages`, `repository_rename_preview` | Who uses an object or column; impact of a rename (preview only) |
+| `get_dnaml_examples` | Short copy-ready DnAML examples per topic |
+| `repository_add_folder`, `repository_add_source` | Create folders and sources |
+| `repository_add_node_under_folder`, `repository_add_node_under_source` | Create a node and return its `nodeId`; with `dnamlContent` the content is checked first and the node is created and written in one step (invalid content: nothing is created) |
 | `repository_delete_node`, `repository_delete_folder_recursive`, `repository_delete_source_recursive` | Delete (irreversible) |
 | `get_dnaml_reference` | DnAML syntax reference |
 | `solution_add`, `solution_delete`, `solution_rename` | Solution management — only exposed when the server is **not** pinned to one solution |
