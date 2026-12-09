@@ -83,9 +83,9 @@ extracted `Analytixus.Mcp` executable as `command`.)
        "de.analytixus/analytixus-mcp": {
          "type": "stdio",
          "command": "dnx",
-         "args": ["Analytixus.Mcp@0.8.8", "--yes"],
+         "args": ["Analytixus.Mcp@0.8.9", "--yes"],
          "gallery": "https://api.mcp.github.com",
-         "version": "0.8.8",
+         "version": "0.8.9",
          "env": {
            "ANALYTIXUS_SOLUTION_PATH": "/path/to/your/dnaml-solution",
            "ANALYTIXUS_SOLUTION_NAME": "YourSolutionName"
@@ -157,7 +157,7 @@ claude mcp add --env ANALYTIXUS_SOLUTION_PATH=/path/to/your/dnaml-solution \
 | `repository_read_node` with `sections` | Read only parts of an object (`documentation`, `load`, `columns`, `origins`, `consumers`, `references`) |
 | `repository_columns` | Add, change, remove or rename **one column** (`upsert` / `remove` / `rename`); rest of the text stays untouched, Ordinals are renumbered |
 | `repository_references` | Add, change or remove **one reference** (`upsert` / `remove`); the REFERENCES block is always kept `[freeze]`; idempotent (`changed: false`) |
-| `repository_suggest_references`, `repository_check_references` | Suggest missing references from key columns (filters for object type, folder/layer and schema per side) and check existing ones |
+| `repository_suggest_references`, `repository_check_references` | Suggest missing references from key columns (filters for object type, folder/layer and schema per side) and check existing ones (the check also reports the ORIGINS/JOIN findings of `repository_validate_node` as warnings) |
 | `repository_documentation`, `repository_properties` | Set or remove documentation fields / object properties |
 | `repository_edit_node` | Search-and-replace edits (`edits: [{oldText,newText}]`, each oldText exactly once); all-or-nothing, validated like `repository_write_node` |
 | `repository_find_usages`, `repository_rename_preview` | Who uses an object or column; impact of a rename (preview only) |
@@ -170,6 +170,15 @@ claude mcp add --env ANALYTIXUS_SOLUTION_PATH=/path/to/your/dnaml-solution \
 
 Logs are written to `logs/` next to the tool. In `--stdio` mode stderr only receives `Warn` and
 above (never stdout — that is the JSON-RPC channel).
+
+### Results, errors and metadata (0.8.9)
+
+- A tool call that could not do what was asked answers with `isError: true`; the JSON content (`success: false`, `error`, `diagnostics`) stays as the explanation. Every change tool uses the field name `success`.
+- Reads return the file text unchanged: `repository_read_node` with `sections` returns whole lines of the file, `repository_describe_node` reports data types as written (`DECIMAL(18,2)`) and the node Id as `objectId`.
+- When the server is bound to one solution (`ANALYTIXUS_SOLUTION_NAME`), `solutionName` is optional.
+- Answers contain no absolute paths of this computer.
+- `initialize` returns short `instructions`; every tool has a `title` and annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`), and the tool list is ordered: search, read, check, write, create, delete.
+
 
 ## Learn more
 
