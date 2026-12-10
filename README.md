@@ -83,9 +83,9 @@ extracted `Analytixus.Mcp` executable as `command`.)
        "de.analytixus/analytixus-mcp": {
          "type": "stdio",
          "command": "dnx",
-         "args": ["Analytixus.Mcp@0.8.9", "--yes"],
+         "args": ["Analytixus.Mcp@0.8.10", "--yes"],
          "gallery": "https://api.mcp.github.com",
-         "version": "0.8.9",
+         "version": "0.8.10",
          "env": {
            "ANALYTIXUS_SOLUTION_PATH": "/path/to/your/dnaml-solution",
            "ANALYTIXUS_SOLUTION_NAME": "YourSolutionName"
@@ -175,10 +175,20 @@ above (never stdout — that is the JSON-RPC channel).
 
 - A tool call that could not do what was asked answers with `isError: true`; the JSON content (`success: false`, `error`, `diagnostics`) stays as the explanation. Every change tool uses the field name `success`.
 - Reads return the file text unchanged: `repository_read_node` with `sections` returns whole lines of the file, `repository_describe_node` reports data types as written (`DECIMAL(18,2)`) and the node Id as `objectId`.
-- When the server is bound to one solution (`ANALYTIXUS_SOLUTION_NAME`), `solutionName` is optional.
+- When the server is bound to one solution (`ANALYTIXUS_SOLUTION_NAME`), `solutionName` is not needed (since 0.8.10 it no longer appears in the tool schemas; it is still accepted).
 - Answers contain no absolute paths of this computer.
 - `initialize` returns short `instructions`; every tool has a `title` and annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`), and the tool list is ordered: search, read, check, write, create, delete.
 
+
+### Checks and answers (0.8.10)
+
+- Every call is checked against the tool's input schema before it runs. A missing, wrongly typed, unknown, empty or out-of-range parameter, or a value outside the allowed list, is refused with `isError: true` and the reason (parameter name, allowed values); nothing is changed. The answer keeps the tool's usual error form.
+- The schemas list the allowed values (`enum`), `minimum` and `additionalProperties: false`; `schema` and `catalog` of the add-node tools are optional.
+- Writing never overwrites silently: names with `.`, `/`, `\` or spaces are refused, a rename onto an existing Id is refused, and adding under a missing folder or source is refused. Line breaks in the text may be LF or CRLF; the file keeps its own style.
+- Deleting reports `referencedBy` (other objects that still refer to what was deleted) and `deleted` / `deletedCount`; creating a folder or source reports `nodeId` and `created`.
+- Reads never answer with an empty success; searching from an unknown `rootNodeId` is an error; `repository_describe_node` names the node kind when the node is not an object.
+- An answer longer than `ANALYTIXUS_MAX_RESPONSE_CHARS` (default 100000) is replaced by a short error that names the real size.
+- All messages are in English.
 
 ## Learn more
 
